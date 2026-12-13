@@ -1,0 +1,11 @@
+node_modules
+dist
+dist-electron
+release
+*.log
+.DS_Store
+resources/tools/*
+!resources/tools/LEIA-ME.md
+test-results
+playwright-report
+resources/relatorios/relatorios.json

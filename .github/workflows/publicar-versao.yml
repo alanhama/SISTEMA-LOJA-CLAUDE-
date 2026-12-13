@@ -1,0 +1,66 @@
+# Publica uma versão nova do CellTech Pro.
+# Disparo: enviar uma tag "v1.2.3" (npm version patch && git push --follow-tags) ou pelo botão "Run workflow".
+# Gera o instalador no Windows, inclui o token de diagnóstico e publica em alanhama/celltech-pro-atualizacoes,
+# de onde as lojas recebem a atualização automática.
+#
+# Segredos necessários (Settings › Secrets and variables › Actions):
+#   CELLTECH_RELATORIOS_TOKEN  token fine-grained do repositório celltech-pro-diagnosticos (Contents + Issues: Read and write)
+#   CELLTECH_PUBLICAR_TOKEN    token fine-grained do repositório celltech-pro-atualizacoes (Contents: Read and write)
+name: Publicar versão
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar-versao
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Conferir tipos e testes unitários
+        run: |
+          npm run typecheck
+          npm run test:unit
+
+      - name: Compilar
+        run: npm run build
+
+      - name: Incluir envio de diagnósticos
+        run: node tools/preparar-relatorios.mjs
+        env:
+          CELLTECH_RELATORIOS_TOKEN: ${{ secrets.CELLTECH_RELATORIOS_TOKEN }}
+
+      - name: Gerar instalador e publicar a atualização
+        run: npx electron-builder --win --publish always
+        env:
+          GH_TOKEN: ${{ secrets.CELLTECH_PUBLICAR_TOKEN }}
+          # opcionais: certificado de assinatura de código (remove o aviso "Editor desconhecido")
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+
+      - name: Guardar o instalador nesta execução
+        uses: actions/upload-artifact@v4
+        with:
+          name: instalador-windows
+          path: |
+            release/*.exe
+            release/latest.yml
+          retention-days: 14

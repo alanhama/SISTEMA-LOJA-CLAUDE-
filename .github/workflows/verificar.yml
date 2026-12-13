@@ -1,0 +1,25 @@
+# Confere tipos e testes unitários (rápido, em Linux).
+# Manual (aba Actions › Verificar › Run workflow) e em pull requests: os envios diretos já são testados
+# localmente antes de subir. Para rodar a cada envio, acrescente "push: branches: [main]".
+name: Verificar
+
+on:
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run test:unit

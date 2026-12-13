@@ -1,0 +1,287 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Tokens de cor inspirados nos cinzas do sistema da Apple.
+ * A cor da marca (--brand) e as cores derivadas (--brand-fg, --brand-ink) são
+ * calculadas em src/lib/theme.ts para garantir contraste em qualquer cor escolhida.
+ */
+:root {
+  --brand: 0 113 227;
+  --brand-50: 235 244 253;
+  --brand-100: 214 232 251;
+  --brand-600: 0 99 200;
+  --brand-700: 0 84 170;
+  --brand-fg: 255 255 255;
+  --brand-ink: 0 102 204;
+  --canvas: 245 245 247;
+  --surface: 255 255 255;
+  --surface-2: 242 242 247;
+  --line: 225 225 230;
+  --ink: 29 29 31;
+  --muted: 104 104 110;
+  --vibrancy: 250 250 252;
+  color-scheme: light;
+}
+
+/* Modo noturno totalmente preto (ideal para telas OLED): cartões se destacam por linhas finas */
+.dark {
+  --canvas: 0 0 0;
+  --surface: 0 0 0;
+  --surface-2: 22 22 24;
+  --line: 44 44 48;
+  --ink: 245 245 247;
+  --muted: 152 152 158;
+  --vibrancy: 0 0 0;
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-canvas text-ink font-sans antialiased;
+  font-feature-settings: 'cv11', 'ss01', 'ss03';
+  font-size: 14px;
+  letter-spacing: -0.006em;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  @apply font-display;
+  letter-spacing: -0.02em;
+}
+
+::selection {
+  background: rgb(var(--brand) / 0.22);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--muted) / 0.35) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgb(var(--muted) / 0.3);
+  border-radius: 99px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(var(--muted) / 0.5);
+}
+
+:focus-visible {
+  outline: 2px solid rgb(var(--brand) / 0.7);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .card {
+    @apply bg-surface rounded-[18px] shadow-card border border-black/[0.05] dark:border-white/[0.13] dark:shadow-none;
+  }
+  .vibrancy {
+    background: rgb(var(--vibrancy) / 0.8);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    backdrop-filter: saturate(180%) blur(24px);
+  }
+  /* camadas flutuantes (menus, busca, alertas, toasts): vidro mais opaco para leitura perfeita */
+  .glass {
+    background: rgb(var(--surface) / 0.94);
+    -webkit-backdrop-filter: saturate(180%) blur(28px);
+    backdrop-filter: saturate(180%) blur(28px);
+  }
+  .input {
+    @apply w-full h-10 px-3 rounded-[10px] bg-surface-2/70 border border-transparent text-[14px] text-ink placeholder:text-muted
+      outline-none transition duration-200 ease-apple hover:bg-surface-2
+      focus:bg-surface focus:border-brand/60 focus:ring-4 focus:ring-brand/15 disabled:opacity-60;
+  }
+  .dark .input {
+    @apply bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.04];
+  }
+  textarea.input {
+    @apply h-auto py-2 leading-relaxed;
+  }
+  select.input {
+    @apply pr-8 appearance-none bg-no-repeat;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E");
+    background-position: right 0.7rem center;
+  }
+  .label {
+    @apply block text-[12px] font-medium text-muted mb-1.5;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 h-9 px-4 rounded-[10px] text-[13.5px] font-semibold
+      transition-[transform,background-color,box-shadow,color,opacity] duration-200 ease-apple
+      active:scale-[.97] disabled:opacity-45 disabled:pointer-events-none whitespace-nowrap select-none;
+  }
+  .btn-primary {
+    @apply btn bg-brand text-brand-fg shadow-[0_1px_2px_rgb(0_0_0/0.12),inset_0_1px_0_rgb(255_255_255/0.12)] hover:bg-brand-600;
+  }
+  .btn-tinted {
+    @apply btn bg-brand/10 text-brand-ink hover:bg-brand/15;
+  }
+  .btn-ghost {
+    @apply btn text-ink hover:bg-black/[0.05] dark:hover:bg-white/[0.07];
+  }
+  .btn-outline {
+    @apply btn bg-surface text-ink border border-black/[0.08] shadow-[0_1px_1px_rgb(0_0_0/0.04)] hover:bg-surface-2 dark:border-white/10 dark:bg-white/[0.06] dark:hover:bg-white/[0.1];
+  }
+  .btn-danger {
+    @apply btn bg-[#d70015] text-white hover:bg-[#bf0013];
+  }
+  .btn-success {
+    @apply btn bg-[#1f7a37] text-white hover:bg-[#186a2f];
+  }
+  .btn-sm {
+    @apply h-8 px-3 text-[12.5px] rounded-[8px];
+  }
+  .btn-icon {
+    @apply btn h-9 w-9 px-0;
+  }
+  .table {
+    @apply w-full text-[13.5px];
+  }
+  .table th {
+    @apply text-left text-[11.5px] font-medium text-muted px-4 py-2.5 border-b border-line whitespace-nowrap;
+  }
+  .table td {
+    @apply px-4 py-3 border-b border-line/60 align-middle;
+  }
+  .table tbody tr {
+    @apply transition-colors duration-150;
+  }
+  .table tbody tr:hover {
+    background: rgb(var(--surface-2) / 0.6);
+  }
+  .table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-[3px] rounded-full text-[11.5px] font-semibold whitespace-nowrap;
+  }
+  .kbd {
+    @apply px-1.5 py-0.5 rounded-[5px] border border-line bg-surface text-[10.5px] font-medium text-muted;
+  }
+  .skeleton {
+    @apply rounded-lg;
+    background: linear-gradient(90deg, rgb(var(--surface-2)) 0%, rgb(var(--line) / 0.6) 50%, rgb(var(--surface-2)) 100%);
+    background-size: 800px 100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+}
+
+.bg-grid {
+  background-image: radial-gradient(rgb(var(--muted) / 0.22) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.brand-gradient {
+  background: linear-gradient(140deg, rgb(var(--brand)) 0%, rgb(var(--brand-700)) 100%);
+}
+
+.hero-gradient {
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgb(255 255 255 / 0.18) 0%, transparent 55%),
+    linear-gradient(140deg, rgb(var(--brand)) 0%, rgb(var(--brand-700)) 100%);
+}
+
+.markdown p {
+  @apply my-1.5;
+}
+.markdown ul {
+  @apply list-disc pl-5 my-1.5 space-y-0.5;
+}
+.markdown ol {
+  @apply list-decimal pl-5 my-1.5 space-y-0.5;
+}
+.markdown code {
+  @apply px-1 py-0.5 rounded bg-black/[0.06] dark:bg-white/10 text-[12.5px] font-mono;
+}
+.markdown pre {
+  @apply p-3 rounded-lg bg-black/[0.06] dark:bg-white/10 overflow-x-auto text-[12.5px] my-2;
+}
+.markdown pre code {
+  @apply p-0 bg-transparent;
+}
+.markdown table {
+  @apply w-full text-[12.5px] my-2 border-collapse;
+}
+.markdown th,
+.markdown td {
+  @apply border border-line px-2 py-1 text-left;
+}
+.markdown h1,
+.markdown h2,
+.markdown h3 {
+  @apply font-bold mt-2 mb-1 text-[14px];
+}
+.markdown a {
+  @apply text-brand-ink underline;
+}
+
+/* ---------------------------- Animações e movimento ---------------------------- */
+
+/* conteúdo da tela entra em cascata, como ao abrir um app */
+/* curta e só com opacidade + deslocamento (composição na GPU, sem repintura) */
+@keyframes subir {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: none; }
+}
+.cascata > * > * { animation: subir 0.32s cubic-bezier(0.32, 0.72, 0, 1) both; }
+.cascata > * > *:nth-child(2) { animation-delay: 25ms; }
+.cascata > * > *:nth-child(3) { animation-delay: 50ms; }
+.cascata > * > *:nth-child(4) { animation-delay: 75ms; }
+.cascata > * > *:nth-child(n + 5) { animation-delay: 100ms; }
+
+/* modo de efeitos leve (PCs modestos ou escolhido nas configurações) */
+.fx-leve .cascata > * > * { animation: none; }
+.fx-leve .vibrancy { background: rgb(var(--vibrancy)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.fx-leve .glass { background: rgb(var(--surface)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.fx-leve [class*='backdrop-blur'] { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.fx-leve .btn svg, .fx-leve nav a svg { transition: none; }
+
+/* ícones dos botões reagem ao toque com mola (aperta e volta com leve rebote) */
+.btn svg, .chip svg, [role='tab'] svg, nav a svg {
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.btn:hover:not(:disabled) svg { transform: scale(1.1); }
+.btn:active:not(:disabled) svg, [role='tab']:active svg, nav a:active svg { transform: scale(0.78); transition-duration: 0.12s; }
+nav a:hover svg { transform: scale(1.12) rotate(-4deg); }
+
+/* troca claro/escuro: revelação circular a partir do botão */
+@keyframes revelar {
+  from { clip-path: circle(0 at var(--vt-x, 95%) var(--vt-y, 30px)); }
+  to { clip-path: circle(150vmax at var(--vt-x, 95%) var(--vt-y, 30px)); }
+}
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: revelar 0.6s cubic-bezier(0.32, 0.72, 0, 1); }
+
+/* Movimento reduzido: sem transições (definir só a duração faria TODA propriedade transicionar) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Ajustar a tela (administrador): contorno no item sob o mouse e alça para arrastar a largura das colunas */
+html.ui-ajustando [data-ui-raiz] :hover:not(:has(:hover)) { outline: 2px dashed rgb(var(--brand) / 0.7); outline-offset: 1px; cursor: pointer; }
+html.ui-ajustando [data-ui-raiz] th { position: relative; }
+html.ui-ajustando [data-ui-raiz] th::after { content: ''; position: absolute; right: 0; top: 22%; bottom: 22%; width: 4px; border-radius: 3px; background: rgb(var(--brand) / 0.55); cursor: col-resize; }
+html.ui-ajustando [data-ui-raiz] .cascata > * > * { animation: none; }
